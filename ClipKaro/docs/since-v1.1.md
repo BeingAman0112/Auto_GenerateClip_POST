@@ -1,0 +1,258 @@
+# Since v1.1: every change, checked against v1.1
+
+**v1.1 is the first stable version of ClipKaro**: the one that satisfied its owner. So every
+change after it must be an **upgrade**. Nothing v1.1 could do may be lost or made harder. When a
+change does something differently from v1.1, it must be because the owner wanted it, and if it is
+a matter of taste, there must be a way to get v1.1's behaviour back.
+
+This page lists every change since v1.1 and checks it against that rule. **Each new change gets
+its line here, in the same commit.** Released so far:
+- **v2.0** (2026-11-11): the lines marked v2.0;
+- **v2.1** (2026-11-13): the lines dated 2026-11-12 and 2026-11-13 without a v2.2 mark;
+- **v2.2** (2026-11-14): the lines marked v2.2;
+- **v2.3** (2026-11-16): the lines marked v2.3;
+- **v2.4** (2026-11-17): the lines marked v2.4;
+- **v2.5** (2026-11-17): the lines marked v2.5;
+- **v2.6** (2026-11-17): the lines marked v2.6.
+
+**The marks**
+- ⬆ **Upgrade**: v1.1 does this too, and now it's better; or it's new and changes nothing
+  unless you use it.
+- ↔ **Different on purpose**: it works differently from v1.1 because the owner asked for it or
+  chose it in a blind test. The line says how to get v1.1's way back.
+- ⚠ **Costs more**: more time or more Claude usage than v1.1.
+
+Checked again for v2.5 on 2026-11-17: no v1.1 command, option or setting has been removed or
+changed. Only new ones were added.
+
+---
+
+## Writing down what is said
+
+- ⬆ **Long videos no longer crash the computer.** Audio over 30 minutes is transcribed in pieces of
+  about 20 minutes. Shorter videos are transcribed exactly as in v1.1. *(v2.0)*
+- ↔ **Game voices.** Where a game character speaks English in a Hindi video, v1.1 showed wrong
+  captions: Hindi-letter nonsense. Now that stretch is heard again. Clear English replaces the
+  nonsense. If it's still unclear, it gets no captions instead of wrong ones. *(v2.0)*
+  - Since 2026-11-12 it catches more of these.
+  - It also checks that the English isn't a *translation* of your own Hinglish.
+  - Way back: none needed, because v1.1's captions there were wrong words.
+- ⬆ **No made-up words during laughter, noise or loops.** v1.1 captioned them ("कर दो कर दो कर
+  दो", "झाल"). Now they get no captions; clear words said while laughing, and real repetition, stay.
+  No "…" in captions either. *(v2.2, 2026-11-13)*
+  - Way back: none needed, because those captions were wrong words. The words themselves stay in
+    the transcript, and `words-before-tidy.json` keeps the old marks.
+- ⬆ **The video downloads while the audio is transcribed** (YouTube links), instead of at the cut
+  step, so cutting starts right away. *(2026-11-12)*
+  - Way back: `fetch --no-video` downloads it at the cut step, as in v1.1. The disk space is then
+    used later.
+- ⬆ **Skipped words heard again.** Whisper sometimes skips a few words and stretches the word next to
+  them over their time, so those words were missing from v1.1's captions. Each stretched word with
+  speech inside it is heard again with two words of context; the new words are kept only when they add
+  real words and keep the old ones (on the test podcast: 42 lines repaired). *(v2.3, 2026-11-14)*
+  - Way back: none needed, the old words stay unless the new ones add to them. For older videos it is
+    `run.py relisten <project> --stretched`, which keeps `words-before-stretched.json`.
+- ↔ **A Hinglish speech model for Hindi and Hinglish videos** (with an NVIDIA card). v1.1 used
+  `large-v3-turbo` for every language. On public test sets with checked texts, the Hinglish model
+  (Whisper-Hindi2Hinglish-Prime) got 21 % of Hinglish conversation wrong against turbo's 50 %, and 19 % of
+  everyday Hindi against 34 %. It writes Hindi in English letters, so Claude reads about 40 % fewer tokens
+  and spells far fewer words. It takes about 1.3x as long to write a video down. English videos, the
+  processor, and Hindi-letter captions keep `large-v3-turbo`. The owner chose it (2026-11-15). *(v2.3)*
+  - Way back: `"hinglish_model": "large-v3-turbo"` in settings.json.
+- ⬆ **Your microphone on its own track.** A recording with the microphone on a separate audio track
+  (OBS can do that) is written down from the microphone alone, without the game's sound and
+  characters. The clips keep the full sound. A file with one track works exactly as before. *(v2.3)*
+
+## Choosing the moments
+
+- ⬆ **Three modes: standard, deep, quick.** Standard is the default. Deep adds deep clips when you
+  ask or say yes to the question. Quick, only when you ask ("quick clip this", "use fewer tokens"),
+  picks like v1.1: Claude reads the video itself, with no helpers and no critic. All three keep every
+  other upgrade on this page. *(2026-11-13)* Since v2.3 they can also be called by the README's names,
+  "basic mode" (quick) and "advanced mode" (deep), and quick mode also skips the caption check. *(v2.3)*
+- ⬆ ⚠ **Long videos are read in parts**, so the middle and the end get the same attention as the
+  start. Several AI readers work at once. *(v2.0)*
+- ⬆ ⚠ **A second opinion (the critic).**
+  - A blind AI editor scores every clip idea three times and ranks them.
+  - It never throws a clip away; it only ranks them and gives notes for fixing them.
+  - Since 2026-11-12 it judges only how a clip is made, never its topic.
+  - Short videos get it too. *(v2.0)*
+- ⬆ **More clips later, without reading the video again.** The good ideas that weren't cut stay
+  saved; "3 more clips from that video" turns the next ones into clips in a few minutes. v1.1 had to
+  read the whole video again for that. *(2026-11-13)*
+- ⬆ **Repaired clips keep their place.** The repair round judges clips again, and scores wander
+  between runs, so a trimmed clip could drop below its own original. Now a second look never costs
+  a clip its place, and `cut --check` no longer warns about a repair it made on purpose. *(2026-11-13)*
+- ⬆ **Sound hints**: laughs, applause and both people talking at once are pointed out. A calm
+  video loses nothing. *(v2.0)*
+- ⬆ ⚠ **More hints next to the words** Claude reads: `[voice raised]`, `[shouting]` (higher and
+  louder than that speaker's own normal), game sound bursts (`[explosion]`, `[gunfire]`, `[crash]`),
+  `[big action on screen]` and, in gameplay, `(other voice)` on lines a game character says. They show
+  where to look; the words decide, and no hint never lowers a clip. Kept rare (the clearest few per
+  10 minutes). Costs about 2-3 minutes of processor time per hour of video at `fetch`, plus about 4 for
+  gameplay (the picture's motion). *(v2.3, 2026-11-14)*
+  - Way back: `"hints": false` in settings.json gives Claude v1.1's plain transcript lines.
+- ↔ **Tighter cuts.** In the owner's blind test, the tighter cut won 8 times out of 8 where both
+  versions cut the same moment. So clips start on the hook and end on the payoff, with dead weight
+  cut out. *(v2.0)*
+  - Way back: ask for it ("keep the whole answer", "make clip 3 longer"); v1.1's lengths are still
+    allowed.
+- ⬆ **How many clips.** v1.1 made 3 to 8.
+  - Short videos still get 3 to 8.
+  - Long videos can get more: up to about one per 7 minutes, at most 20.
+  - "At least 10", "at most 5" or "give me 8" are followed exactly. *(2026-11-12; fixed on 2026-11-13
+    so a short video is never offered fewer than v1.1's 8)*
+- ⬆ **Live streams and gameplay are recognised by themselves.** "Starting soon", "Be right back" and
+  stream-ending screens are left out. The stream rules apply: clips built around your talk, quiet
+  stretches expected, no stream housekeeping. *(2026-11-12)*
+  - Way back: if real video is ever taken for a break, say "break 2 is real video"
+    (`run.py kind <project> --keep 2`).
+- ⬆ **Deep clips**: one short from moments far apart in the video. They are only made when you
+  want them. Without them, the regular clips are made exactly as before. *(v2.0)*
+- ↔ **One question for long videos.** For a video longer than 21 minutes, Claude asks once whether
+  you want deep clips too. It asks at the start, while the video downloads. v1.1 never asked.
+  The owner asked for this on 2026-11-12.
+  - If you're away, the run waits for your answer.
+  - Way back: `"deep_clips": "never"` (or `"always"`) in settings.json, and no question is asked.
+- ⬆ **A [noun] in the captions** when a clip says "this movie" or "he" without naming it:
+  IS MOVIE [RAMAYANA] KA. *(v2.0)*
+- ⬆ **More checks before cutting**: false starts, a piece that starts on "he" or "वो", claims to
+  check, misheard words, break screens, long silences in streams. These are warnings only; they
+  never block a clip. *(v2.0, 2026-11-12)*
+
+## Cutting and editing
+
+- ↔ **Fewer zooms when the camera cuts fast.** v1.1 changed the zoom at every camera cut. An anime
+  clip with a cut every second got 48 zoom changes in 68 seconds; the owner asked for fewer. Now a
+  cut soon after the last change keeps the zoom and only follows the new face: 28 changes on that
+  clip. Joins between pieces and normal speech still change it as before. *(2026-11-13)*
+  - Way back: no setting, because the zoom at every cut was the problem; `edit --no-zoom` still
+    turns zooms off completely.
+- ↔ **Pauses cut out, in every clip.** v1.1 played every pause inside a clip. Now pauses of half a
+  second or more are shortened to a natural 0.2 s and "um" / "uh" are cut out, never across a laugh,
+  and in gameplay only pauses up to 2 s. About 6 % of a clip on average. *(v2.2, 2026-11-13; the owner
+  watched it on all 106 test clips and chose it for every clip, 2026-11-14)*
+  - Way back: `"jump_cuts": false` in settings.json (or `cut --no-jump-cuts`).
+- ↔ **Captions clear of faces and the apps' buttons.** v1.1 put captions on one line, up to 940 px
+  wide, whatever was under them. Now they keep out of TikTok's button column and the apps' top and
+  bottom bars (at most 800 px wide), and a shot whose caption line would cover a face moves them to
+  the nearest free line. *(v2.2, 2026-11-13)*
+  - Way back: `"safe_zones": false` in settings.json (or `--no-safe-zones`).
+- ⬆ **A hook title, only when asked.** Saying "hook title" (or `"hook_title": true`, `edit
+  --hook-title`) shows a 3-6 word title on a coloured box for the first 2-3 seconds, never on a face.
+  Without it, no title, as in v1.1. *(v2.2, 2026-11-13; on for every clip for a day, then off after the
+  owner's test)*
+- ⬆ **Caption looks, emojis and background music.** Five more caption looks besides v1.1's (which
+  stays the default); emojis on up to 3 strong words, never on a face; background music from your own
+  `music` folder, quietly under the voice. *(v2.2, 2026-11-13; music on hold since 2026-11-14,
+  `"music": false`, because it doesn't suit podcasts)*
+  - Way back: the classic look is the default; "no emojis" or `"emoji": false`.
+- ⬆ **Sound effects by mood, from your own folder** (`sounds/shock`, `sounds/funny` ...). Claude
+  marks the moments that call for one. Until you add sounds, clips sound exactly as before (the two
+  whooshes). *(v2.2, 2026-11-13)*
+- ⬆ **Editing is about twice as fast**: the NVIDIA card encodes the clips (3x faster than the
+  processor, the same picture) and two clips are edited at once when the computer has room. Files are
+  about 1.3x bigger. *(v2.2, 2026-11-13)*
+  - Way back: `"encoder": "x264"` and `"render_workers": 1` in settings.json.
+- ⬆ **Every clip is checked by code before you see it** (`run.py qa`), and ClipKaro has its own tests
+  (`run.py test`) that keep v1.1's behaviour from breaking unnoticed. *(v2.2, 2026-11-13)*
+- ⬆ **Fix a caption word everywhere** with one command: `run.py fixword <project> "bow" "boat"`, or
+  just tell Claude. Before, it was fixed by hand. *(2026-11-13)*
+- ⬆ **Editing again no longer needs the original video** once the caption colours are saved, so
+  clips of videos whose source was deleted can still be edited. *(2026-11-13)*
+- ⬆ **No sound peaks over the limit.** v1.1's loudness step could overshoot on a sharp sound, and the
+  AAC encoder adds peaks to harsh phone-mic sound: three test clips peaked at -0.6 to +0.3 dB. Now a
+  limiter holds the mix at -2 dB, and the encoded sound is measured and limited again when it's still
+  over -1.2 dB. The loudness and everything below the peaks sound exactly as before. *(v2.2, 2026-11-13)*
+- ⬆ **Cutting again after a clean-up keeps the podcast framing.** When only the video was kept, `cut`
+  makes the voice track again from it, so the speaker crop and split screen work as before instead
+  of falling back to the plain framing. *(v2.2, 2026-11-13)*
+
+- ⬆ **Podcasts with painted faces on the wall** show the real person. **Dark studios**: camera cuts
+  are found again. *(v2.0)*
+- ⬆ **Captions always fit the frame.** Before, some ran off the sides. *(v2.0)*
+- ⬆ **Clips joined from pieces** sound smooth. Where the video jumps more than 20 seconds, a short
+  white flash and a soft whoosh show it. Clips of one piece sound exactly as in v1.1. *(v2.0)*
+- ⬆ **Action without talking gets its own line** in what Claude reads (gameplay): "(no talking) [big
+  action on screen ~6 s] [explosion]", where before the note was lost because no line was spoken then.
+  A note goes on the spoken line that covers most of it. *(v2.4)*
+  - Way back: `"hints": false` (no notes at all, as in v1.1).
+- ⬆ **The caption check also spells names right and writes numbers as digits** where they are amounts,
+  years or scores (standard and deep mode; quick mode skips the check, as before). *(v2.4)*
+- ⬆ **Your logo and outro.** Put `logo.png` and `outro.mp4` (9:16, ideally 3-5 s) in the `brand`
+  folder: the logo goes in the bottom-right corner of every edited clip (`logo_corner`), the outro after it. Nothing
+  changes until a file is there. An outro over 10 s is left out (never longer than the clip). *(v2.4)*
+  - Way back: take the file out, `"logo": false` / `"outro": false`, or "no logo" / "no outro".
+  - A logo on a plain square (black, white, one colour) gets the square removed by itself; the logo's own
+    dark or light parts stay. `"logo_background": "keep"` uses the file exactly as it is.
+- ↔ **"© Channel name" in the bottom-left corner** of clips made from a YouTube link (never your own
+  video files): a small credit to the source, right in the corner at 70 % opacity on purpose (a
+  formality, not something to read; `credit_corner` picks another corner). v1.1 had none. The owner asked for it (2026-11-17). *(v2.4)*
+  - Way back: `"source_credit": false` in settings.json, or "no credit" for one video.
+- ↔ **No captions for game characters** in gameplay with a Hindi or Hinglish streamer. v1.1 captioned
+  every line it heard clearly, so a game character's line appeared twice: in the game's own subtitles
+  and in ClipKaro's. Now only the streamer is captioned; the game lines keep their sound and stay in
+  the transcript (Claude can still pick a game scene). The owner asked for it (2026-11-16). *(v2.3)*
+  - Way back: `"game_voice_captions": true` in settings.json.
+- ⬆ ⚠ **Claude checks the captions** before cutting (standard and deep mode): it reads every clip's
+  captions like a viewer and fixes clear mishearings ("sorry" heard as सारी, a wrong name) with
+  `fixword`. A little more Claude usage per video; quick mode skips it, as before. *(v2.3)*
+- ⬆ **No flash of the next shot at a clip's end.** A camera cut in a clip's last frames showed a few
+  frames of another shot (12 of the 106 test clips). Now the clip ends just before such a cut, or, when
+  the last word is still being said, the picture holds the last frame for a moment while the word ends;
+  a split screen never switches for less than 0.6 s at an edge. No word is cut. *(v2.3, 2026-11-14)*
+  - Way back: none needed (a flash was a fault); clips without such a cut are cut exactly as before.
+
+## Posting
+
+- ⬆ **Text for each platform**: a YouTube title of up to 100 characters with fitting hashtags,
+  Instagram and Facebook captions, and `post.json` for PostKaro. The finished clips in `edited/` are
+  the same files as before. Without PostKaro nothing changes. *(v2.0, 2026-11-12)*
+
+## Settings and commands
+
+- ⬆ All six v1.1 settings work as before. There are three new ones: `jump_label`, `deep_clips` and
+  `max_clips`. An old settings.json works unchanged.
+- ⬆ Every v1.1 command works as before. The new ones are extra: `info`, `kind`, `parts`, `topics`,
+  `sound`, `critic`, `deep`, `honesty`, `post`, `relisten`, `asr-bench`, `voices`, `hints`, `captions`.
+- ⬆ `run.py test --full` also runs a tiny made-up video from start to end (cut, edit, qa), and
+  `asr-bench public` scores speech models on public Hindi and Hinglish test sets. *(v2.3)*
+- ⬆ **Windows and Mac** *(v2.5)*: on Windows, pictures in folders with Hindi letters are read and written
+  through a way that understands them (OpenCV's own can't), videos open through FFmpeg, and caption files
+  of clips with Hindi names get English-letter names; on a Mac, Homebrew's `ffmpeg-full` (the one that can
+  draw captions) is found by itself. On Linux, and for plain English names, nothing changes.
+- ⬆ `install.py` stops at once, with the fix, on a Python the speech engine can't use (3.15, or 3.14 on an
+  Intel Mac), instead of failing half-way; a `.venv` made with one is made again. *(v2.5)*
+- ⬆ **Live clipping** *(v2.6)*: `run.py live` (a watcher on OBS's 10-minute recording pieces, Twitch chat and
+  viewer clips as hints), `post --now` (everything posted at once through PostKaro's new `post-now`), and
+  the settings `live_folder`, `twitch_channel`, `twitch_delay`, `live_post`, `live_vram_mb`. Nothing changes
+  unless a live session is started; while one runs, heavy steps run at low priority and edit with the
+  processor's encoder (the stream comes first). Auto-posting without review is the owner's choice for live
+  streams only; normal clipping still ends with PostKaro's review page.
+- ⬆ New settings `source_credit`, `logo` and `outro`, and `edit --no-credit`, `--no-logo`, `--no-outro`.
+  No Claude usage; an outro adds about a second of rendering per clip. *(v2.4)*
+
+## Cost
+
+- ⚠ **Claude usage** (standard and deep). Reading in parts, the critic and deep clips use more of your Claude plan than
+  v1.1's single read. Estimates for a long podcast (not measured yet):
+  - v1.1: about 0.1-0.2 million tokens;
+  - now: about 1 million;
+  - with deep clips: about 2 million.
+
+  Choosing the clips also takes a few minutes longer. On Claude's Pro plan that can mean fewer
+  videos per day than with v1.1.
+  - **Way back: quick mode** *(2026-11-13)*. Say "quick clip this" or "use fewer tokens", and
+    Claude picks like v1.1 (one read, no helpers, no critic), with every other upgrade kept. Its real
+    usage is still to be measured with `/usage` (roadmap item 3b).
+
+---
+
+## How we keep it an upgrade
+
+1. Before building, check: does this take away or limit anything v1.1 could do? If it changes
+   something on purpose, add a way back (a setting, a word you can say, or a command option).
+2. Test on old projects from the test bench. Old clips may come out different when the change fixes
+   something; that's fine. Something that worked must not stop working.
+3. Add the change to this page (with its mark) and to [CHANGELOG.md](../CHANGELOG.md), in the same
+   commit.
